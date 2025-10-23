@@ -3,6 +3,8 @@ package com.mrmelon54.DraggableLists.mixin.server;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -21,18 +23,22 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
 
     @Inject(method = "joinSelectedServer", at = @At("HEAD"))
     private void injectedConnect(CallbackInfo info) {
-        if (serverSelectionList.isDragging()) serverSelectionList.mouseReleased(0, 0, 0);
+        if (serverSelectionList.isDragging()) serverSelectionList.mouseReleased(
+                new MouseButtonEvent(0,0, new MouseButtonInfo(0, 0))
+        );
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (serverSelectionList.isDragging()) serverSelectionList.mouseReleased(mouseX, mouseY, button);
-        return super.mouseReleased(mouseX, mouseY, button);
+    public boolean mouseReleased(MouseButtonEvent mbe) {
+        if (serverSelectionList.isDragging()) serverSelectionList.mouseReleased(mbe);
+        return super.mouseReleased(mbe);
     }
 
     @Override
     public void onClose() {
-        if (serverSelectionList.isDragging()) serverSelectionList.mouseReleased(0, 0, 0);
+        if (serverSelectionList.isDragging()) serverSelectionList.mouseReleased(
+                new MouseButtonEvent(0, 0, new MouseButtonInfo(0, 0))
+        );
         super.onClose();
     }
 }

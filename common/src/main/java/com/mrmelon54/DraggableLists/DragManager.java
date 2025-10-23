@@ -3,6 +3,7 @@ package com.mrmelon54.DraggableLists;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
@@ -20,7 +21,7 @@ public class DragManager<T, E extends ObjectSelectionList.Entry<?>> {
         this.dragList = dragList;
     }
 
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent mbe) {
         dragList.draggable_lists$setDragging(false);
         if (selectedItem == null) return false;
 
@@ -42,7 +43,7 @@ public class DragManager<T, E extends ObjectSelectionList.Entry<?>> {
         return draggingData != null && hoveredData != null && draggingData != hoveredData && dragServerItem(selectedItem1, y);
     }
 
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+    public boolean mouseDragged(MouseButtonEvent mbe) {
         if (selectedItem != null || !isCapMouseY((int) mouseY)) return selectedItem != null;
 
         selectedItem = dragList.draggable_lists$getEntryAtPosition(mouseX, mouseY);

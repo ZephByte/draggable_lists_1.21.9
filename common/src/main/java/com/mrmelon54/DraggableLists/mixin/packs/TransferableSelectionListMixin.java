@@ -12,18 +12,19 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.packs.PackSelectionModel;
 import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
+import net.minecraft.client.input.MouseButtonEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(TransferableSelectionList.class)
 @Environment(EnvType.CLIENT)
-public abstract class TransferableSelectionListMixin extends ObjectSelectionList<TransferableSelectionList.PackEntry> implements DragList<PackSelectionModel.Entry, TransferableSelectionList.PackEntry> {
+public abstract class TransferableSelectionListMixin<E extends ObjectSelectionList.Entry<E>> extends ObjectSelectionList<E> implements DragList<PackSelectionModel.Entry, E> {
     @Shadow
     protected abstract int scrollBarX();
 
     @Unique
-    private final DragManager<PackSelectionModel.Entry, TransferableSelectionList.PackEntry> draggable_lists$dragManager = new DragManager<>(this);
+    private final DragManager<PackSelectionModel.Entry, E> draggable_lists$dragManager = new DragManager<>(this);
 
     public TransferableSelectionListMixin(Minecraft minecraft, int i, int j, int k, int l, int m) {
         super(minecraft, i, j, k, l);
@@ -40,15 +41,15 @@ public abstract class TransferableSelectionListMixin extends ObjectSelectionList
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (draggable_lists$dragManager.mouseReleased(mouseX, mouseY, button)) return true;
-        return super.mouseReleased(mouseX, mouseY, button);
+    public boolean mouseReleased(MouseButtonEvent mbe) {
+        if (draggable_lists$dragManager.mouseReleased(mbe)) return true;
+        return super.mouseReleased(mbe);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (DraggableLists.CONFIG.resourcePackDraggingEnabled.isEnabled() && !draggable_lists$isMouseOverScrollbar(mouseX) && draggable_lists$dragManager.mouseDragged(mouseX, mouseY, button, deltaX, deltaY)) return true;
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    public boolean mouseDragged(MouseButtonEvent mbe, double d, double e) {
+        if (DraggableLists.CONFIG.resourcePackDraggingEnabled.isEnabled(mbe) && !draggable_lists$isMouseOverScrollbar(mbe.x()) && draggable_lists$dragManager.mouseDragged(mbe)) return true;
+        return super.mouseDragged(mbe, d, e);
     }
 
     @Override
@@ -64,13 +65,13 @@ public abstract class TransferableSelectionListMixin extends ObjectSelectionList
     }
 
     @Override
-    public DragItem<PackSelectionModel.Entry, TransferableSelectionList.PackEntry> draggable_lists$getEntryAtPosition(double mouseX, double mouseY) {
-        TransferableSelectionList.PackEntry entryAtPosition = getEntryAtPosition(mouseX, mouseY);
-        return (DragItem<PackSelectionModel.Entry, TransferableSelectionList.PackEntry>) entryAtPosition;
+    public DragItem<PackSelectionModel.Entry, E> draggable_lists$getEntryAtPosition(double mouseX, double mouseY) {
+        E entryAtPosition = getEntryAtPosition(mouseX, mouseY);
+        return (DragItem<PackSelectionModel.Entry, E>) entryAtPosition;
     }
 
     @Override
-    public int draggable_lists$getIndexOfEntry(DragItem<PackSelectionModel.Entry, TransferableSelectionList.PackEntry> selectedItem) {
+    public int draggable_lists$getIndexOfEntry(DragItem<PackSelectionModel.Entry, E> selectedItem) {
         return children().indexOf(selectedItem.draggable_lists$getUnderlyingEntry());
     }
 
@@ -130,7 +131,7 @@ public abstract class TransferableSelectionListMixin extends ObjectSelectionList
     }
 
     @Override
-    public void draggable_lists$moveEntry(DragItem<PackSelectionModel.Entry, TransferableSelectionList.PackEntry> item, int n) {
+    public void draggable_lists$moveEntry(DragItem<PackSelectionModel.Entry, E> item, int n) {
         if (item.draggable_lists$getUnderlyingData() instanceof AbstractPackDuckProvider duckProvider) {
             duckProvider.draggable_lists$moveTo(n);
         }
@@ -142,7 +143,7 @@ public abstract class TransferableSelectionListMixin extends ObjectSelectionList
     }
 
     @Override
-    public void draggable_lists$renderItem(GuiGraphics guiGraphics, int mouseX, int mouseY, float tickDelta, int i, int rowLeft, int rowTop, int rowWidth, int rowHeight) {
-        renderItem(guiGraphics, mouseX, mouseY, tickDelta, i, rowLeft, rowTop, rowWidth, rowHeight);
+    public void draggable_lists$renderItem(GuiGraphics guiGraphics, int mouseX, int mouseY, float tickDelta, E entry) {
+        renderItem(guiGraphics, mouseX, mouseY, tickDelta, entry);
     }
 }
